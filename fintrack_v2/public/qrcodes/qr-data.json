@@ -99,6 +99,14 @@
       "imagePath": "/qr/others/cimb-savings-qr-aqilahSyamilah.jpeg"
     },
     {
+      "id": "maybank-savings-qr-cheAzfar",
+      "ownerName": "Che Azfar Syakirin",
+      "accountHolderName": "CHE AZFAR SYAKIRIN",
+      "bank": "Maybank (Savings)",
+      "accountNumber": "156169385899",
+      "imagePath": "/qr/others/maybank-savings-qr-cheAzfar.jpeg"
+    },
+    {
       "id": "maybank-savings-qr-afiqDanishApple",
       "ownerName": "Afiq Danish (Apple)",
       "accountHolderName": "AFIQ DANISH",
