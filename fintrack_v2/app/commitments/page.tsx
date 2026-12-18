@@ -2134,17 +2134,592 @@ export default function CommitmentsPage() {
           </p>
         </div>
       ) : (
-        <div
-          style={{
-            ...panelStyle,
-            overflow: "hidden",
-          }}
-        >
-          <div style={{ overflowX: "auto" }}>
-            <table
-              className="table mb-0 align-middle"
-              style={{ minWidth: "960px", borderCollapse: "separate", borderSpacing: 0 }}
+        <>
+          {/* =================================================================
+              MOBILE & TABLET CARD VIEW (< 992px / below lg)
+              Each commitment displays its own 4×3 (phone) / 6×2 (tablet) grid
+              so users never scroll horizontally or lose track of the row.
+          ================================================================= */}
+          <div className="d-lg-none">
+            {/* Compact Legend */}
+            <div
+              className="d-flex flex-wrap align-items-center gap-3 mb-3 px-1"
+              style={{ fontSize: "0.72rem", color: "#6b7f72", fontWeight: 500 }}
             >
+              <span className="d-inline-flex align-items-center gap-1">
+                <span
+                  style={{
+                    width: 10,
+                    height: 10,
+                    borderRadius: 3,
+                    backgroundColor: "#1f9d55",
+                    display: "inline-block",
+                  }}
+                />
+                Paid
+              </span>
+              <span className="d-inline-flex align-items-center gap-1">
+                <span
+                  style={{
+                    width: 10,
+                    height: 10,
+                    borderRadius: 3,
+                    backgroundColor: "#fce8e8",
+                    border: "1px solid #f5bcbc",
+                    display: "inline-block",
+                  }}
+                />
+                Due / Unpaid
+              </span>
+              <span className="d-inline-flex align-items-center gap-1">
+                <span
+                  style={{
+                    width: 10,
+                    height: 10,
+                    borderRadius: 3,
+                    backgroundColor: "#eef3ef",
+                    border: "1px solid #d7e2da",
+                    display: "inline-block",
+                  }}
+                />
+                Upcoming
+              </span>
+              <span className="d-inline-flex align-items-center gap-1">
+                <span
+                  style={{
+                    width: 10,
+                    height: 10,
+                    borderRadius: 3,
+                    backgroundColor: "#e2e8f0",
+                    display: "inline-block",
+                  }}
+                />
+                Skipped
+              </span>
+            </div>
+
+            <div className="d-flex flex-column gap-3">
+              {/* 1. Standalone Commitment Cards */}
+              {filteredCommitments.map((c) => {
+                let applicableCount = 0;
+                let paidCount = 0;
+                MONTH_SHORT_LABELS.forEach((_, idx) => {
+                  const m = idx + 1;
+                  if (isMonthApplicableForCommitment(c, selectedYear, m)) {
+                    applicableCount += 1;
+                    const rec = paymentMap.get(
+                      `${c.commitment_id}_${selectedYear}_${m}`
+                    );
+                    if (rec?.status === "paid") paidCount += 1;
+                  }
+                });
+
+                return (
+                  <div
+                    key={`mobile_${c.commitment_id}`}
+                    className="p-3"
+                    style={panelStyle}
+                  >
+                    {/* Card Header: Name + Subtitle + Edit/Delete */}
+                    <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
+                      <div style={{ minWidth: 0 }}>
+                        <div
+                          style={{
+                            fontWeight: 700,
+                            fontSize: "0.95rem",
+                            color: "#1a2e23",
+                          }}
+                        >
+                          {c.commitment_name}
+                        </div>
+                        <div
+                          style={{
+                            fontSize: "0.74rem",
+                            color: "#7b8f82",
+                            marginTop: "2px",
+                          }}
+                        >
+                          {c.commitment_description || c.commitment_category}
+                          {" · "}Due day {c.due_day}
+                        </div>
+                      </div>
+
+                      <div className="d-inline-flex align-items-center gap-2 flex-shrink-0">
+                        <button
+                          type="button"
+                          title="Edit commitment"
+                          onClick={() => handleOpenEditModal(c)}
+                          className="btn btn-sm text-secondary p-1 border-0"
+                        >
+                          <i
+                            className="bi bi-pencil"
+                            style={{ fontSize: "0.9rem" }}
+                          />
+                        </button>
+                        <button
+                          type="button"
+                          title="Delete commitment"
+                          onClick={() => {
+                            setDeletingCommitment(c);
+                            setDeleteError(null);
+                          }}
+                          className="btn btn-sm text-danger p-1 border-0"
+                        >
+                          <i
+                            className="bi bi-trash3"
+                            style={{ fontSize: "0.9rem" }}
+                          />
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Monthly Amount & Yearly Progress */}
+                    <div
+                      className="d-flex justify-content-between align-items-center pb-2 mb-2"
+                      style={{ borderBottom: "1px solid #eef2ed" }}
+                    >
+                      <span
+                        style={{
+                          fontWeight: 700,
+                          fontSize: "0.9rem",
+                          color: "#1a2e23",
+                        }}
+                      >
+                        RM {formatAmount(c.monthly_amount)}
+                        <span
+                          style={{
+                            fontWeight: 500,
+                            fontSize: "0.74rem",
+                            color: "#6b7f72",
+                          }}
+                        >
+                          {" "}
+                          / mo
+                        </span>
+                      </span>
+                      <span
+                        style={{
+                          fontSize: "0.72rem",
+                          fontWeight: 600,
+                          color:
+                            applicableCount > 0 && paidCount === applicableCount
+                              ? "#15803d"
+                              : "#6b7f72",
+                        }}
+                      >
+                        {paidCount}/{applicableCount} paid in {selectedYear}
+                      </span>
+                    </div>
+
+                    {/* 12-Month Grid (4 cols on phone, 6 cols on sm/md tablet) */}
+                    <div className="row g-2">
+                      {MONTH_SHORT_LABELS.map((mLabel, idx) => {
+                        const monthNum = idx + 1;
+                        const applicable = isMonthApplicableForCommitment(
+                          c,
+                          selectedYear,
+                          monthNum
+                        );
+                        const payRec = paymentMap.get(
+                          `${c.commitment_id}_${selectedYear}_${monthNum}`
+                        );
+                        const isPaid = payRec?.status === "paid";
+                        const isSkipped = payRec?.status === "skipped";
+                        const isPastOrCurrent =
+                          selectedYear < currentYear ||
+                          (selectedYear === currentYear &&
+                            monthNum <= currentMonth);
+                        const isCurrentMonth =
+                          selectedYear === currentYear &&
+                          monthNum === currentMonth;
+
+                        if (!applicable) {
+                          return (
+                            <div key={monthNum} className="col-3 col-sm-2">
+                              <div
+                                className="d-flex flex-column align-items-center justify-content-center py-2 rounded-3"
+                                style={{
+                                  backgroundColor: "#f8faf8",
+                                  color: "#cbd5ce",
+                                  border: "1px solid #f0f4f1",
+                                  minHeight: "52px",
+                                }}
+                              >
+                                <span
+                                  style={{
+                                    fontSize: "0.64rem",
+                                    fontWeight: 600,
+                                    letterSpacing: "0.04em",
+                                  }}
+                                >
+                                  {mLabel}
+                                </span>
+                                <span
+                                  style={{
+                                    fontSize: "0.78rem",
+                                    lineHeight: 1.2,
+                                  }}
+                                >
+                                  —
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        }
+
+                        let cellBg = "#eef3ef";
+                        let cellColor = "#5a6e61";
+                        let cellBorder = "1px solid transparent";
+                        let statusIcon: React.ReactNode = (
+                          <span style={{ fontSize: "0.95rem", lineHeight: 1 }}>
+                            ·
+                          </span>
+                        );
+
+                        if (isPaid) {
+                          cellBg = "#1f9d55";
+                          cellColor = "#ffffff";
+                          statusIcon = (
+                            <i
+                              className="bi bi-check2"
+                              style={{ fontSize: "0.95rem", lineHeight: 1 }}
+                            />
+                          );
+                        } else if (isSkipped) {
+                          cellBg = "#e2e8f0";
+                          cellColor = "#475569";
+                          statusIcon = (
+                            <span style={{ fontSize: "0.85rem", lineHeight: 1 }}>
+                              –
+                            </span>
+                          );
+                        } else if (isPastOrCurrent) {
+                          cellBg = "#fce8e8";
+                          cellColor = "#e11d48";
+                          cellBorder = "1px solid #f8cccc";
+                          statusIcon = (
+                            <i
+                              className="bi bi-exclamation-circle"
+                              style={{ fontSize: "0.78rem", lineHeight: 1 }}
+                            />
+                          );
+                        }
+
+                        if (isCurrentMonth && !isPaid) {
+                          cellBorder = "1.5px solid #2e4738";
+                        }
+
+                        return (
+                          <div key={monthNum} className="col-3 col-sm-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleClickCommitmentCell(c, monthNum)
+                              }
+                              className="w-100 d-flex flex-column align-items-center justify-content-center py-2 rounded-3"
+                              style={{
+                                backgroundColor: cellBg,
+                                color: cellColor,
+                                border: cellBorder,
+                                minHeight: "52px",
+                                gap: "3px",
+                                cursor: "pointer",
+                                transition: "transform 0.12s ease",
+                              }}
+                            >
+                              <span
+                                style={{
+                                  fontSize: "0.64rem",
+                                  fontWeight: 700,
+                                  letterSpacing: "0.04em",
+                                  opacity: isPaid ? 0.92 : 0.85,
+                                }}
+                              >
+                                {mLabel}
+                              </span>
+                              {statusIcon}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* 2. Linked Financing Cards */}
+              {filteredLinkedFinancing.map((plan) => {
+                const firstInst = plan.installments[0] || null;
+                const monthlyDisplay = firstInst
+                  ? firstInst.amount_due
+                  : plan.duration_months && plan.duration_months > 0
+                    ? round2(plan.total_amount / plan.duration_months)
+                    : plan.total_amount;
+
+                let scheduledInYear = 0;
+                let paidInYear = 0;
+                MONTH_SHORT_LABELS.forEach((_, idx) => {
+                  const inst = getFinancingInstallmentForMonth(
+                    plan,
+                    selectedYear,
+                    idx + 1
+                  );
+                  if (inst) {
+                    scheduledInYear += 1;
+                    if (inst.status === "paid") paidInYear += 1;
+                  }
+                });
+
+                return (
+                  <div
+                    key={`mobile_fin_${plan.financing_id}`}
+                    className="p-3"
+                    style={panelStyle}
+                  >
+                    {/* Card Header: Plan Name + Linked Badge + Manage Link */}
+                    <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
+                      <div style={{ minWidth: 0 }}>
+                        <div className="d-flex align-items-center gap-2 flex-wrap">
+                          <span
+                            style={{
+                              fontWeight: 700,
+                              fontSize: "0.95rem",
+                              color: "#1a2e23",
+                            }}
+                          >
+                            {plan.financing_name}
+                          </span>
+                          <span
+                            style={{
+                              backgroundColor: "#173f8f",
+                              color: "#ffffff",
+                              borderRadius: "999px",
+                              padding: "2px 9px",
+                              fontSize: "0.66rem",
+                              fontWeight: 600,
+                              display: "inline-flex",
+                              alignItems: "center",
+                              gap: "3px",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            <i className="bi bi-link-45deg" />
+                            Linked
+                          </span>
+                        </div>
+                        <div
+                          style={{
+                            fontSize: "0.74rem",
+                            color: "#7b8f82",
+                            marginTop: "2px",
+                          }}
+                        >
+                          {plan.duration_months !== null
+                            ? `${plan.duration_months}-month ${plan.financing_category.toLowerCase()} plan · ${plan.financing_provider}`
+                            : `Flexible ${plan.financing_category.toLowerCase()} plan · ${plan.financing_provider}`}
+                        </div>
+                      </div>
+
+                      <Link
+                        href="/financing"
+                        title="Edit or manage schedule in Financing page"
+                        className="flex-shrink-0"
+                        style={{
+                          backgroundColor: "#f9fbf5",
+                          border: "1px solid #e2ebe4",
+                          borderRadius: "7px",
+                          padding: "4px 9px",
+                          fontSize: "0.72rem",
+                          fontWeight: 600,
+                          color: "#2e4738",
+                          textDecoration: "none",
+                          whiteSpace: "nowrap",
+                        }}
+                      >
+                        Manage →
+                      </Link>
+                    </div>
+
+                    {/* Monthly Amount & Yearly Progress */}
+                    <div
+                      className="d-flex justify-content-between align-items-center pb-2 mb-2"
+                      style={{ borderBottom: "1px solid #eef2ed" }}
+                    >
+                      <span
+                        style={{
+                          fontWeight: 700,
+                          fontSize: "0.9rem",
+                          color: "#1a2e23",
+                        }}
+                      >
+                        RM {formatAmount(monthlyDisplay)}
+                        <span
+                          style={{
+                            fontWeight: 500,
+                            fontSize: "0.74rem",
+                            color: "#6b7f72",
+                          }}
+                        >
+                          {" "}
+                          / mo
+                        </span>
+                      </span>
+                      <span
+                        style={{
+                          fontSize: "0.72rem",
+                          fontWeight: 600,
+                          color:
+                            scheduledInYear > 0 && paidInYear === scheduledInYear
+                              ? "#15803d"
+                              : "#6b7f72",
+                        }}
+                      >
+                        {paidInYear}/{scheduledInYear} paid in {selectedYear}
+                      </span>
+                    </div>
+
+                    {/* 12-Month Grid (4 cols on phone, 6 cols on sm/md tablet) */}
+                    <div className="row g-2">
+                      {MONTH_SHORT_LABELS.map((mLabel, idx) => {
+                        const monthNum = idx + 1;
+                        const inst = getFinancingInstallmentForMonth(
+                          plan,
+                          selectedYear,
+                          monthNum
+                        );
+
+                        if (!inst) {
+                          return (
+                            <div key={monthNum} className="col-3 col-sm-2">
+                              <div
+                                className="d-flex flex-column align-items-center justify-content-center py-2 rounded-3"
+                                style={{
+                                  backgroundColor: "#f8faf8",
+                                  color: "#cbd5ce",
+                                  border: "1px solid #f0f4f1",
+                                  minHeight: "52px",
+                                }}
+                              >
+                                <span
+                                  style={{
+                                    fontSize: "0.64rem",
+                                    fontWeight: 600,
+                                    letterSpacing: "0.04em",
+                                  }}
+                                >
+                                  {mLabel}
+                                </span>
+                                <span
+                                  style={{
+                                    fontSize: "0.78rem",
+                                    lineHeight: 1.2,
+                                  }}
+                                >
+                                  —
+                                </span>
+                              </div>
+                            </div>
+                          );
+                        }
+
+                        const isPaid = inst.status === "paid";
+                        const isPastOrCurrent =
+                          selectedYear < currentYear ||
+                          (selectedYear === currentYear &&
+                            monthNum <= currentMonth);
+                        const isCurrentMonth =
+                          selectedYear === currentYear &&
+                          monthNum === currentMonth;
+
+                        let cellBg = "#eef3ef";
+                        let cellColor = "#5a6e61";
+                        let cellBorder = "1px solid transparent";
+                        let statusIcon: React.ReactNode = (
+                          <span style={{ fontSize: "0.95rem", lineHeight: 1 }}>
+                            ·
+                          </span>
+                        );
+
+                        if (isPaid) {
+                          cellBg = "#1f9d55";
+                          cellColor = "#ffffff";
+                          statusIcon = (
+                            <i
+                              className="bi bi-check2"
+                              style={{ fontSize: "0.95rem", lineHeight: 1 }}
+                            />
+                          );
+                        } else if (isPastOrCurrent) {
+                          cellBg = "#fce8e8";
+                          cellColor = "#e11d48";
+                          cellBorder = "1px solid #f8cccc";
+                          statusIcon = (
+                            <i
+                              className="bi bi-exclamation-circle"
+                              style={{ fontSize: "0.78rem", lineHeight: 1 }}
+                            />
+                          );
+                        }
+
+                        if (isCurrentMonth && !isPaid) {
+                          cellBorder = "1.5px solid #2e4738";
+                        }
+
+                        return (
+                          <div key={monthNum} className="col-3 col-sm-2">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleClickFinancingCell(plan, monthNum)
+                              }
+                              className="w-100 d-flex flex-column align-items-center justify-content-center py-2 rounded-3"
+                              style={{
+                                backgroundColor: cellBg,
+                                color: cellColor,
+                                border: cellBorder,
+                                minHeight: "52px",
+                                gap: "3px",
+                                cursor: "pointer",
+                                transition: "transform 0.12s ease",
+                              }}
+                            >
+                              <span
+                                style={{
+                                  fontSize: "0.64rem",
+                                  fontWeight: 700,
+                                  letterSpacing: "0.04em",
+                                  opacity: isPaid ? 0.92 : 0.85,
+                                }}
+                              >
+                                {mLabel}
+                              </span>
+                              {statusIcon}
+                            </button>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* =================================================================
+              DESKTOP YEARLY JAN–DEC GRID TABLE (>= 992px / lg and above)
+          ================================================================= */}
+          <div
+            className="d-none d-lg-block"
+            style={{
+              ...panelStyle,
+              overflow: "hidden",
+            }}
+          >
+            <div style={{ overflowX: "auto" }}>
+              <table
+                className="table mb-0 align-middle"
+                style={{ minWidth: "960px", borderCollapse: "separate", borderSpacing: 0 }}
+              >
               <thead>
                 <tr
                   style={{
@@ -2584,8 +3159,9 @@ export default function CommitmentsPage() {
                 })}
               </tbody>
             </table>
+            </div>
           </div>
-        </div>
+        </>
       )}
 
       {/* =====================================================================
