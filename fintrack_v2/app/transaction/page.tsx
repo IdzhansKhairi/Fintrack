@@ -183,7 +183,7 @@ export default function TransactionPage() {
 
   // Filter & Sort State
   const [searchQuery, setSearchQuery] = useState<string>("");
-  const [selectedDay, setSelectedDay] = useState<string>("all");
+  const [selectedAccountId, setSelectedAccountId] = useState<string>("all");
   const [selectedMonth, setSelectedMonth] = useState<string>("all");
   const [selectedYear, setSelectedYear] = useState<string>("all");
   const [selectedType, setSelectedType] = useState<string>("all");
@@ -523,39 +523,38 @@ export default function TransactionPage() {
     return total;
   }, [transactions, todayStr]);
 
-  // Dynamically derive max days (28, 29, 30, or 31) based on selectedMonth & selectedYear
-  const maxDaysInSelectedMonth = useMemo(() => {
-    if (selectedMonth === "all") return 31;
-    const m = parseInt(selectedMonth, 10);
-    if (m === 2) {
-      if (selectedYear !== "all") {
-        const y = parseInt(selectedYear, 10);
-        return new Date(y, 2, 0).getDate();
+  // Group accounts by account_type for the Account filter dropdown
+  // Includes all active accounts plus any archived accounts that still have active transactions
+  const accountFilterGroups = useMemo(() => {
+    const usedAccountIds = new Set<string>();
+    transactions.forEach((tx) => {
+      if (tx.is_active && tx.account_id) {
+        usedAccountIds.add(tx.account_id);
       }
-      return 29;
-    }
-    if ([4, 6, 9, 11].includes(m)) return 30;
-    return 31;
-  }, [selectedMonth, selectedYear]);
-
-  const availableDays = useMemo(() => {
-    return Array.from({ length: maxDaysInSelectedMonth }, (_, i) => {
-      const dayNum = i + 1;
-      return {
-        value: String(dayNum).padStart(2, "0"),
-        label: `${dayNum}`,
-      };
     });
-  }, [maxDaysInSelectedMonth]);
 
-  useEffect(() => {
-    if (
-      selectedDay !== "all" &&
-      parseInt(selectedDay, 10) > maxDaysInSelectedMonth
-    ) {
-      setSelectedDay("all");
-    }
-  }, [selectedDay, maxDaysInSelectedMonth]);
+    const eligibleAccounts = allAccounts.filter(
+      (acc) => acc.is_active || usedAccountIds.has(acc.account_id)
+    );
+
+    const groupMap = new Map<string, Account[]>();
+    eligibleAccounts.forEach((acc) => {
+      const typeLabel = acc.account_type || "Other";
+      const list = groupMap.get(typeLabel) || [];
+      list.push(acc);
+      groupMap.set(typeLabel, list);
+    });
+
+    return Array.from(groupMap.entries())
+      .sort(([typeA], [typeB]) => typeA.localeCompare(typeB))
+      .map(([type, accs]) => ({
+        type,
+        accounts: accs.sort((a, b) => {
+          if (a.is_active !== b.is_active) return a.is_active ? -1 : 1;
+          return a.account_name.localeCompare(b.account_name);
+        }),
+      }));
+  }, [allAccounts, transactions]);
 
   // Dynamically derive available years from active transactions (sorted descending from latest year)
   const availableYears = useMemo(() => {
@@ -589,10 +588,9 @@ export default function TransactionPage() {
         if (!matchDesc && !matchCat && !matchAcc && !matchSub) return false;
       }
 
-      // Day filter
-      if (selectedDay !== "all") {
-        const txDay = tx.transaction_date.slice(8, 10);
-        if (txDay !== selectedDay) return false;
+      // Account filter (strictly matches tx.account_id — credit cards show swipes/refunds only)
+      if (selectedAccountId !== "all") {
+        if (tx.account_id !== selectedAccountId) return false;
       }
 
       // Month filter
@@ -639,7 +637,7 @@ export default function TransactionPage() {
       }
       return 0;
     });
-  }, [transactions, searchQuery, selectedDay, selectedMonth, selectedYear, selectedType, sortBy]);
+  }, [transactions, searchQuery, selectedAccountId, selectedMonth, selectedYear, selectedType, sortBy]);
 
   const yesterdayStr = useMemo(() => {
     const d = new Date();
@@ -1626,7 +1624,7 @@ export default function TransactionPage() {
         </div>
       </div>
 
-      {/* Search & Filter Bar (Search | Day | Month | Year | Sort) */}
+      {/* Search & Filter Bar (Search | Account | Month | Year | Sort) */}
       <div
         style={{
           backgroundColor: "#ffffff",
@@ -1674,19 +1672,25 @@ export default function TransactionPage() {
             </div>
           </div>
 
-          {/* Dynamic Day Filter (1st position after Search) */}
+          {/* Account Filter (1st position after Search) */}
           <div className="col-6 col-md-3 col-lg-2">
             <select
               className="form-select fintrack-modal-input"
-              value={selectedDay}
-              onChange={(e) => setSelectedDay(e.target.value)}
+              value={selectedAccountId}
+              onChange={(e) => setSelectedAccountId(e.target.value)}
               style={{ fontSize: "0.84rem" }}
+              aria-label="Filter by account"
             >
-              <option value="all">All days</option>
-              {availableDays.map((d) => (
-                <option key={d.value} value={d.value}>
-                  {d.label}
-                </option>
+              <option value="all">All accounts</option>
+              {accountFilterGroups.map((group) => (
+                <optgroup key={group.type} label={group.type}>
+                  {group.accounts.map((acc) => (
+                    <option key={acc.account_id} value={acc.account_id}>
+                      {acc.account_name}
+                      {!acc.is_active ? " (Archived)" : ""}
+                    </option>
+                  ))}
+                </optgroup>
               ))}
             </select>
           </div>
@@ -1801,7 +1805,7 @@ export default function TransactionPage() {
             >
               {transactions.length === 0
                 ? 'Click "+ Add transaction" to log your first income or expense.'
-                : "Try selecting a different day, month, year, type, or clearing your search."}
+                : "Try selecting a different account, month, year, type, or clearing your search."}
             </p>
           </div>
         ) : (

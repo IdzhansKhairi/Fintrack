@@ -2656,6 +2656,7 @@ export default function FinancingPage() {
                         {plan.account_id && (
                           <span
                             title="Linked to Credit Card in Accounts"
+                            className="text-truncate"
                             style={{
                               backgroundColor: "#eef2ff",
                               color: "#1d4ed8",
@@ -2666,12 +2667,15 @@ export default function FinancingPage() {
                               display: "inline-flex",
                               alignItems: "center",
                               gap: "4px",
+                              maxWidth: "180px",
                             }}
                           >
-                            <i className="bi bi-credit-card-2-front" />
-                            {accounts.find(
-                              (a) => a.account_id === plan.account_id
-                            )?.account_name || "Linked Card"}
+                            <i className="bi bi-credit-card-2-front flex-shrink-0" />
+                            <span className="text-truncate">
+                              {accounts.find(
+                                (a) => a.account_id === plan.account_id
+                              )?.account_name || "Linked Card"}
+                            </span>
                           </span>
                         )}
 
@@ -2843,7 +2847,7 @@ export default function FinancingPage() {
 
                     {/* Bottom Stats Row */}
                     <div
-                      className="d-flex justify-content-between align-items-center"
+                      className="d-flex justify-content-between align-items-center flex-wrap gap-1"
                       style={{
                         fontSize: "0.75rem",
                         color: "#6b7f72",
@@ -3363,7 +3367,7 @@ export default function FinancingPage() {
         className="fintrack-Account-Modal"
         title={
           selectedPlan ? (
-            <div className="d-flex align-items-center flex-wrap gap-2">
+            <div className="d-flex align-items-center flex-wrap gap-2 pe-4">
               <span
                 style={{
                   fontWeight: 700,
@@ -3381,6 +3385,7 @@ export default function FinancingPage() {
                   padding: "2px 10px",
                   fontSize: "0.7rem",
                   fontWeight: 600,
+                  whiteSpace: "nowrap",
                 }}
               >
                 {selectedPlan.financing_category}
@@ -3421,22 +3426,23 @@ export default function FinancingPage() {
 
                 {/* Summary Box */}
                 <div
+                  className="p-3"
                   style={{
                     backgroundColor: "#f8faf8",
                     border: "1px solid #e6ece7",
                     borderRadius: "14px",
-                    padding: "14px 18px",
                     marginBottom: "16px",
                   }}
                 >
-                  <div className="row g-3 align-items-center">
+                  <div className="row g-2 g-sm-3 align-items-center">
                     <div className="col-6 col-sm-3">
                       <div style={{ fontSize: "0.72rem", color: "#6b7f72" }}>
                         Paid so far
                       </div>
                       <div
+                        className="text-nowrap"
                         style={{
-                          fontSize: "1.05rem",
+                          fontSize: "0.98rem",
                           fontWeight: 700,
                           color: "#16a34a",
                         }}
@@ -3449,8 +3455,9 @@ export default function FinancingPage() {
                         Remaining
                       </div>
                       <div
+                        className="text-nowrap"
                         style={{
-                          fontSize: "1.05rem",
+                          fontSize: "0.98rem",
                           fontWeight: 700,
                           color: "#1a2e23",
                         }}
@@ -3463,8 +3470,9 @@ export default function FinancingPage() {
                         Total financing
                       </div>
                       <div
+                        className="text-nowrap"
                         style={{
-                          fontSize: "1.05rem",
+                          fontSize: "0.98rem",
                           fontWeight: 700,
                           color: "#1a2e23",
                         }}
@@ -3477,8 +3485,9 @@ export default function FinancingPage() {
                         Progress
                       </div>
                       <div
+                        className="text-nowrap"
                         style={{
-                          fontSize: "1.05rem",
+                          fontSize: "0.98rem",
                           fontWeight: 700,
                           color: "#1a2e23",
                         }}
@@ -3511,7 +3520,7 @@ export default function FinancingPage() {
 
                 {/* Schedule Toolbar (Filter Pills + Realign + Add Month) */}
                 <div className="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
-                  <div className="d-flex align-items-center gap-1">
+                  <div className="d-flex align-items-center flex-wrap gap-1">
                     <button
                       type="button"
                       onClick={() => setScheduleFilter("all")}
@@ -3526,6 +3535,7 @@ export default function FinancingPage() {
                         fontWeight: 600,
                         cursor: "pointer",
                         transition: "all 0.15s ease",
+                        whiteSpace: "nowrap",
                       }}
                     >
                       All ({selectedPlan.installments.length})
@@ -3545,6 +3555,7 @@ export default function FinancingPage() {
                         fontWeight: 600,
                         cursor: "pointer",
                         transition: "all 0.15s ease",
+                        whiteSpace: "nowrap",
                       }}
                     >
                       Pending (
@@ -3570,6 +3581,7 @@ export default function FinancingPage() {
                         fontWeight: 600,
                         cursor: "pointer",
                         transition: "all 0.15s ease",
+                        whiteSpace: "nowrap",
                       }}
                     >
                       Paid (
@@ -3582,7 +3594,7 @@ export default function FinancingPage() {
                     </button>
                   </div>
 
-                  <div className="d-flex align-items-center gap-2">
+                  <div className="d-flex align-items-center flex-wrap gap-2">
                     <button
                       type="button"
                       onClick={handleRealignEntireSchedule}
@@ -3597,6 +3609,7 @@ export default function FinancingPage() {
                         fontWeight: 600,
                         color: "#2e4738",
                         cursor: realigningSchedule ? "not-allowed" : "pointer",
+                        whiteSpace: "nowrap",
                       }}
                     >
                       <i className="bi bi-arrow-repeat me-1" />
@@ -3614,6 +3627,7 @@ export default function FinancingPage() {
                         fontWeight: 600,
                         color: "#ffffff",
                         cursor: "pointer",
+                        whiteSpace: "nowrap",
                       }}
                     >
                       + Add month / bill
@@ -3660,66 +3674,26 @@ export default function FinancingPage() {
                     </button> */}
                   </div>
                 ) : (
-                  <div
-                    className="table-responsive"
-                    style={{
-                      maxHeight: "390px",
-                      overflowY: "auto",
-                      border: "1px solid #eef2ed",
-                      borderRadius: "12px",
-                    }}
-                  >
-                    <table
-                      className="table mb-0 align-middle"
-                      style={{ fontSize: "0.8rem" }}
+                  <>
+                    {/* MOBILE INSTALLMENT CARD LIST (< 768px / below md) */}
+                    <div
+                      className="d-md-none"
+                      style={{
+                        maxHeight: "min(390px, 46vh)",
+                        overflowY: "auto",
+                        border: "1px solid #eef2ed",
+                        borderRadius: "12px",
+                      }}
                     >
-                      <thead
-                        style={{
-                          position: "sticky",
-                          top: 0,
-                          backgroundColor: "#f8faf8",
-                          zIndex: 1,
-                        }}
-                      >
-                        <tr
-                          style={{
-                            fontSize: "0.69rem",
-                            textTransform: "uppercase",
-                            letterSpacing: "0.04em",
-                            color: "#6b7f72",
-                          }}
+                      {filteredInstallments.length === 0 ? (
+                        <div
+                          className="text-center py-4 px-3"
+                          style={{ color: "#6b7f72", fontSize: "0.82rem" }}
                         >
-                          <th style={{ padding: "10px 14px" }}>#</th>
-                          <th style={{ padding: "10px 14px" }}>Due Date</th>
-                          <th style={{ padding: "10px 14px" }}>Amount Due</th>
-                          <th style={{ padding: "10px 14px" }}>Amount Paid</th>
-                          <th style={{ padding: "10px 14px" }}>Status</th>
-                          <th
-                            style={{
-                              padding: "10px 14px",
-                              textAlign: "right",
-                            }}
-                          >
-                            Actions
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {filteredInstallments.length === 0 ? (
-                          <tr>
-                            <td
-                              colSpan={6}
-                              style={{
-                                padding: "36px 14px",
-                                textAlign: "center",
-                                color: "#6b7f72",
-                                fontSize: "0.82rem",
-                              }}
-                            >
-                              No installments found in &quot;{scheduleFilter}&quot; tab.
-                            </td>
-                          </tr>
-                        ) : filteredInstallments.map((inst) => {
+                          No installments found in &quot;{scheduleFilter}&quot; tab.
+                        </div>
+                      ) : (
+                        filteredInstallments.map((inst, idx) => {
                           const dueStatus = getDueStatus(
                             inst.due_date,
                             inst.status,
@@ -3728,28 +3702,51 @@ export default function FinancingPage() {
                           const isNextDue =
                             inst.status === "pending" &&
                             inst.installment_id === nextDueInstId;
+                          const cleanNote = inst.installment_notes
+                            ? inst.installment_notes
+                                .replace(
+                                  /\s*\[Cascaded from #[0-9]+: RM [0-9.]+\]/g,
+                                  ""
+                                )
+                                .trim()
+                            : "";
+                          const isSettledEarly =
+                            inst.status === "paid" &&
+                            inst.amount_paid === 0 &&
+                            inst.installment_notes?.includes("[Cascaded from #");
+
                           return (
-                            <tr
+                            <div
                               key={inst.installment_id}
+                              className="p-3"
                               style={{
-                                backgroundColor: isNextDue
-                                  ? "#fffdf5"
-                                  : undefined,
+                                backgroundColor: isNextDue ? "#fffdf5" : "#ffffff",
+                                borderBottom:
+                                  idx < filteredInstallments.length - 1
+                                    ? "1px solid #eef2ed"
+                                    : "none",
                               }}
                             >
-                              <td
-                                style={{
-                                  padding: "11px 14px",
-                                  fontWeight: 700,
-                                  color: "#1a2e23",
-                                }}
-                              >
-                                {inst.installment_number}
-                              </td>
-                              <td style={{ padding: "11px 14px" }}>
-                                <div className="d-flex align-items-center flex-wrap gap-1">
+                              {/* Row 1: Installment # + Date + Next Due | Status Pill */}
+                              <div className="d-flex justify-content-between align-items-center gap-2 mb-2">
+                                <div className="d-flex align-items-center flex-wrap gap-2">
                                   <span
                                     style={{
+                                      fontSize: "0.74rem",
+                                      fontWeight: 700,
+                                      color: "#4b6355",
+                                      backgroundColor: "#eef3ef",
+                                      borderRadius: "6px",
+                                      padding: "2px 7px",
+                                      whiteSpace: "nowrap",
+                                    }}
+                                  >
+                                    #{inst.installment_number}
+                                  </span>
+                                  <span
+                                    className="text-nowrap"
+                                    style={{
+                                      fontSize: "0.84rem",
                                       fontWeight: 600,
                                       color: dueStatus.isOverdue
                                         ? "#dc2626"
@@ -3760,13 +3757,14 @@ export default function FinancingPage() {
                                   </span>
                                   {isNextDue && (
                                     <span
+                                      className="text-nowrap"
                                       style={{
                                         backgroundColor: "#fef3c7",
                                         color: "#92400e",
                                         border: "1px solid #fde68a",
                                         borderRadius: "999px",
-                                        padding: "1px 7px",
-                                        fontSize: "0.68rem",
+                                        padding: "1px 8px",
+                                        fontSize: "0.66rem",
                                         fontWeight: 700,
                                       }}
                                     >
@@ -3774,113 +3772,139 @@ export default function FinancingPage() {
                                     </span>
                                   )}
                                 </div>
-                                {inst.installment_notes && (
+
+                                <div className="flex-shrink-0">
+                                  {inst.status === "paid" ? (
+                                    <span
+                                      className="text-nowrap"
+                                      style={{
+                                        backgroundColor: "#dcfce7",
+                                        color: "#15803d",
+                                        borderRadius: "999px",
+                                        padding: "3px 10px",
+                                        fontSize: "0.68rem",
+                                        fontWeight: 600,
+                                      }}
+                                    >
+                                      Paid
+                                    </span>
+                                  ) : dueStatus.isOverdue ? (
+                                    <span
+                                      className="text-nowrap"
+                                      style={{
+                                        backgroundColor: "#fef2f2",
+                                        color: "#dc2626",
+                                        borderRadius: "999px",
+                                        padding: "3px 10px",
+                                        fontSize: "0.68rem",
+                                        fontWeight: 600,
+                                      }}
+                                    >
+                                      Overdue
+                                    </span>
+                                  ) : (
+                                    <span
+                                      className="text-nowrap"
+                                      style={{
+                                        backgroundColor: "#fef3c7",
+                                        color: "#92400e",
+                                        borderRadius: "999px",
+                                        padding: "3px 10px",
+                                        fontSize: "0.68rem",
+                                        fontWeight: 600,
+                                      }}
+                                    >
+                                      Pending
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Row 2: Amount Due & Amount Paid */}
+                              <div className="row g-2 mb-2">
+                                <div className="col-6">
                                   <div
                                     style={{
-                                      fontSize: "0.72rem",
+                                      fontSize: "0.68rem",
                                       color: "#6b7f72",
                                     }}
                                   >
-                                    {inst.installment_notes
-                                      .replace(
-                                        /\s*\[Cascaded from #[0-9]+: RM [0-9.]+\]/g,
-                                        ""
-                                      )
-                                      .trim()}
+                                    Amount due
                                   </div>
-                                )}
-                                {inst.status === "paid" && inst.paid_at && (
+                                  <div
+                                    className="text-nowrap"
+                                    style={{
+                                      fontSize: "0.86rem",
+                                      fontWeight: 600,
+                                      color: "#1a2e23",
+                                    }}
+                                  >
+                                    RM {formatAmount(inst.amount_due)}
+                                  </div>
+                                </div>
+                                <div className="col-6">
                                   <div
                                     style={{
-                                      fontSize: "0.7rem",
-                                      color: "#16a34a",
+                                      fontSize: "0.68rem",
+                                      color: "#6b7f72",
                                     }}
                                   >
-                                    Paid on {formatDisplayDate(inst.paid_at)}
+                                    Amount paid
                                   </div>
-                                )}
-                              </td>
-                              <td
-                                style={{
-                                  padding: "11px 14px",
-                                  fontWeight: 600,
-                                  color: "#1a2e23",
-                                }}
-                              >
-                                RM {formatAmount(inst.amount_due)}
-                              </td>
-                              <td
-                                style={{
-                                  padding: "11px 14px",
-                                  fontWeight: 700,
-                                  color:
-                                    inst.status === "paid"
-                                      ? "#16a34a"
-                                      : "#1a2e23",
-                                }}
-                              >
-                                RM {formatAmount(inst.amount_paid)}
-                              </td>
-                              <td style={{ padding: "11px 14px" }}>
-                                {inst.status === "paid" ? (
-                                  <span
+                                  <div
+                                    className="text-nowrap"
                                     style={{
-                                      backgroundColor: "#dcfce7",
-                                      color: "#15803d",
-                                      borderRadius: "999px",
-                                      padding: "3px 10px",
-                                      fontSize: "0.7rem",
-                                      fontWeight: 600,
+                                      fontSize: "0.86rem",
+                                      fontWeight: 700,
+                                      color:
+                                        inst.status === "paid"
+                                          ? "#16a34a"
+                                          : "#1a2e23",
                                     }}
                                   >
-                                    Paid
-                                  </span>
-                                ) : dueStatus.isOverdue ? (
-                                  <span
-                                    style={{
-                                      backgroundColor: "#fef2f2",
-                                      color: "#dc2626",
-                                      borderRadius: "999px",
-                                      padding: "3px 10px",
-                                      fontSize: "0.7rem",
-                                      fontWeight: 600,
-                                    }}
-                                  >
-                                    Overdue
-                                  </span>
-                                ) : (
-                                  <span
-                                    style={{
-                                      backgroundColor: "#fef3c7",
-                                      color: "#92400e",
-                                      borderRadius: "999px",
-                                      padding: "3px 10px",
-                                      fontSize: "0.7rem",
-                                      fontWeight: 600,
-                                    }}
-                                  >
-                                    Pending
-                                  </span>
-                                )}
-                              </td>
-                              <td
-                                style={{
-                                  padding: "11px 14px",
-                                  textAlign: "right",
-                                  whiteSpace: "nowrap",
-                                }}
-                              >
+                                    RM {formatAmount(inst.amount_paid)}
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Optional Note & Paid Date */}
+                              {cleanNote && (
+                                <div
+                                  className="mb-1"
+                                  style={{
+                                    fontSize: "0.72rem",
+                                    color: "#6b7f72",
+                                  }}
+                                >
+                                  {cleanNote}
+                                </div>
+                              )}
+                              {inst.status === "paid" && inst.paid_at && (
+                                <div
+                                  className="mb-2"
+                                  style={{
+                                    fontSize: "0.7rem",
+                                    color: "#16a34a",
+                                  }}
+                                >
+                                  Paid on {formatDisplayDate(inst.paid_at)}
+                                </div>
+                              )}
+
+                              {/* Row 3: Action Buttons */}
+                              <div className="d-flex align-items-center gap-2 pt-1">
                                 {inst.status === "pending" ? (
-                                  <div className="d-inline-flex align-items-center gap-1">
+                                  <>
                                     <button
                                       type="button"
+                                      className="flex-grow-1"
                                       onClick={() => handleOpenPayModal(inst)}
                                       style={{
                                         backgroundColor: "#69a980",
                                         border: "none",
                                         borderRadius: "8px",
-                                        padding: "4px 10px",
-                                        fontSize: "0.73rem",
+                                        padding: "6px 12px",
+                                        fontSize: "0.76rem",
                                         fontWeight: 600,
                                         color: "#ffffff",
                                         cursor: "pointer",
@@ -3898,8 +3922,8 @@ export default function FinancingPage() {
                                         backgroundColor: "#f9fbf5",
                                         border: "1px solid #e2ebe4",
                                         borderRadius: "8px",
-                                        padding: "4px 8px",
-                                        fontSize: "0.73rem",
+                                        padding: "6px 10px",
+                                        fontSize: "0.78rem",
                                         color: "#2e4738",
                                         cursor: "pointer",
                                       }}
@@ -3916,31 +3940,30 @@ export default function FinancingPage() {
                                         backgroundColor: "#f9fbf5",
                                         border: "1px solid #f3d6d6",
                                         borderRadius: "8px",
-                                        padding: "4px 8px",
-                                        fontSize: "0.73rem",
+                                        padding: "6px 10px",
+                                        fontSize: "0.78rem",
                                         color: "#dc2626",
                                         cursor: "pointer",
                                       }}
                                     >
                                       <i className="bi bi-trash3" />
                                     </button>
-                                  </div>
-                                ) : inst.amount_paid === 0 &&
-                                  inst.installment_notes?.includes(
-                                    "[Cascaded from #"
-                                  ) ? (
+                                  </>
+                                ) : isSettledEarly ? (
                                   <span
                                     style={{
-                                      fontSize: "0.72rem",
+                                      fontSize: "0.74rem",
                                       color: "#15803d",
                                       fontWeight: 600,
                                     }}
                                   >
+                                    <i className="bi bi-check-circle-fill me-1" />
                                     Settled early
                                   </span>
                                 ) : (
                                   <button
                                     type="button"
+                                    className="w-100"
                                     onClick={() => {
                                       setUnpayingInstallment(inst);
                                       setUnpayError(null);
@@ -3949,8 +3972,8 @@ export default function FinancingPage() {
                                       backgroundColor: "#f9fbf5",
                                       border: "1px solid #e2ebe4",
                                       borderRadius: "8px",
-                                      padding: "4px 10px",
-                                      fontSize: "0.73rem",
+                                      padding: "6px 12px",
+                                      fontSize: "0.75rem",
                                       fontWeight: 600,
                                       color: "#4b6355",
                                       cursor: "pointer",
@@ -3959,13 +3982,330 @@ export default function FinancingPage() {
                                     Mark unpaid
                                   </button>
                                 )}
+                              </div>
+                            </div>
+                          );
+                        })
+                      )}
+                    </div>
+
+                    {/* DESKTOP & TABLET SCHEDULE TABLE (>= 768px / md and above) */}
+                    <div
+                      className="table-responsive d-none d-md-block"
+                      style={{
+                        maxHeight: "390px",
+                        overflowY: "auto",
+                        border: "1px solid #eef2ed",
+                        borderRadius: "12px",
+                      }}
+                    >
+                      <table
+                        className="table mb-0 align-middle"
+                        style={{ fontSize: "0.8rem" }}
+                      >
+                        <thead
+                          style={{
+                            position: "sticky",
+                            top: 0,
+                            backgroundColor: "#f8faf8",
+                            zIndex: 1,
+                          }}
+                        >
+                          <tr
+                            style={{
+                              fontSize: "0.69rem",
+                              textTransform: "uppercase",
+                              letterSpacing: "0.04em",
+                              color: "#6b7f72",
+                              whiteSpace: "nowrap",
+                            }}
+                          >
+                            <th style={{ padding: "10px 14px" }}>#</th>
+                            <th style={{ padding: "10px 14px" }}>Due Date</th>
+                            <th style={{ padding: "10px 14px" }}>Amount Due</th>
+                            <th style={{ padding: "10px 14px" }}>Amount Paid</th>
+                            <th style={{ padding: "10px 14px" }}>Status</th>
+                            <th
+                              style={{
+                                padding: "10px 14px",
+                                textAlign: "right",
+                              }}
+                            >
+                              Actions
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {filteredInstallments.length === 0 ? (
+                            <tr>
+                              <td
+                                colSpan={6}
+                                style={{
+                                  padding: "36px 14px",
+                                  textAlign: "center",
+                                  color: "#6b7f72",
+                                  fontSize: "0.82rem",
+                                }}
+                              >
+                                No installments found in &quot;{scheduleFilter}&quot; tab.
                               </td>
                             </tr>
-                          );
-                        })}
-                      </tbody>
-                    </table>
-                  </div>
+                          ) : filteredInstallments.map((inst) => {
+                            const dueStatus = getDueStatus(
+                              inst.due_date,
+                              inst.status,
+                              todayStr
+                            );
+                            const isNextDue =
+                              inst.status === "pending" &&
+                              inst.installment_id === nextDueInstId;
+                            return (
+                              <tr
+                                key={inst.installment_id}
+                                style={{
+                                  backgroundColor: isNextDue
+                                    ? "#fffdf5"
+                                    : undefined,
+                                }}
+                              >
+                                <td
+                                  style={{
+                                    padding: "11px 14px",
+                                    fontWeight: 700,
+                                    color: "#1a2e23",
+                                    whiteSpace: "nowrap",
+                                  }}
+                                >
+                                  {inst.installment_number}
+                                </td>
+                                <td style={{ padding: "11px 14px" }}>
+                                  <div className="d-flex align-items-center flex-wrap gap-1">
+                                    <span
+                                      className="text-nowrap"
+                                      style={{
+                                        fontWeight: 600,
+                                        color: dueStatus.isOverdue
+                                          ? "#dc2626"
+                                          : "#1a2e23",
+                                      }}
+                                    >
+                                      {formatDisplayDate(inst.due_date)}
+                                    </span>
+                                    {isNextDue && (
+                                      <span
+                                        className="text-nowrap"
+                                        style={{
+                                          backgroundColor: "#fef3c7",
+                                          color: "#92400e",
+                                          border: "1px solid #fde68a",
+                                          borderRadius: "999px",
+                                          padding: "1px 7px",
+                                          fontSize: "0.68rem",
+                                          fontWeight: 700,
+                                        }}
+                                      >
+                                        Next due
+                                      </span>
+                                    )}
+                                  </div>
+                                  {inst.installment_notes && (
+                                    <div
+                                      style={{
+                                        fontSize: "0.72rem",
+                                        color: "#6b7f72",
+                                      }}
+                                    >
+                                      {inst.installment_notes
+                                        .replace(
+                                          /\s*\[Cascaded from #[0-9]+: RM [0-9.]+\]/g,
+                                          ""
+                                        )
+                                        .trim()}
+                                    </div>
+                                  )}
+                                  {inst.status === "paid" && inst.paid_at && (
+                                    <div
+                                      style={{
+                                        fontSize: "0.7rem",
+                                        color: "#16a34a",
+                                      }}
+                                    >
+                                      Paid on {formatDisplayDate(inst.paid_at)}
+                                    </div>
+                                  )}
+                                </td>
+                                <td
+                                  className="text-nowrap"
+                                  style={{
+                                    padding: "11px 14px",
+                                    fontWeight: 600,
+                                    color: "#1a2e23",
+                                  }}
+                                >
+                                  RM {formatAmount(inst.amount_due)}
+                                </td>
+                                <td
+                                  className="text-nowrap"
+                                  style={{
+                                    padding: "11px 14px",
+                                    fontWeight: 700,
+                                    color:
+                                      inst.status === "paid"
+                                        ? "#16a34a"
+                                        : "#1a2e23",
+                                  }}
+                                >
+                                  RM {formatAmount(inst.amount_paid)}
+                                </td>
+                                <td
+                                  className="text-nowrap"
+                                  style={{ padding: "11px 14px" }}
+                                >
+                                  {inst.status === "paid" ? (
+                                    <span
+                                      style={{
+                                        backgroundColor: "#dcfce7",
+                                        color: "#15803d",
+                                        borderRadius: "999px",
+                                        padding: "3px 10px",
+                                        fontSize: "0.7rem",
+                                        fontWeight: 600,
+                                      }}
+                                    >
+                                      Paid
+                                    </span>
+                                  ) : dueStatus.isOverdue ? (
+                                    <span
+                                      style={{
+                                        backgroundColor: "#fef2f2",
+                                        color: "#dc2626",
+                                        borderRadius: "999px",
+                                        padding: "3px 10px",
+                                        fontSize: "0.7rem",
+                                        fontWeight: 600,
+                                      }}
+                                    >
+                                      Overdue
+                                    </span>
+                                  ) : (
+                                    <span
+                                      style={{
+                                        backgroundColor: "#fef3c7",
+                                        color: "#92400e",
+                                        borderRadius: "999px",
+                                        padding: "3px 10px",
+                                        fontSize: "0.7rem",
+                                        fontWeight: 600,
+                                      }}
+                                    >
+                                      Pending
+                                    </span>
+                                  )}
+                                </td>
+                                <td
+                                  style={{
+                                    padding: "11px 14px",
+                                    textAlign: "right",
+                                    whiteSpace: "nowrap",
+                                  }}
+                                >
+                                  {inst.status === "pending" ? (
+                                    <div className="d-inline-flex align-items-center gap-1">
+                                      <button
+                                        type="button"
+                                        onClick={() => handleOpenPayModal(inst)}
+                                        style={{
+                                          backgroundColor: "#69a980",
+                                          border: "none",
+                                          borderRadius: "8px",
+                                          padding: "4px 10px",
+                                          fontSize: "0.73rem",
+                                          fontWeight: 600,
+                                          color: "#ffffff",
+                                          cursor: "pointer",
+                                        }}
+                                      >
+                                        Mark paid
+                                      </button>
+                                      <button
+                                        type="button"
+                                        title="Edit due date or amount"
+                                        onClick={() =>
+                                          handleOpenEditInstallment(inst)
+                                        }
+                                        style={{
+                                          backgroundColor: "#f9fbf5",
+                                          border: "1px solid #e2ebe4",
+                                          borderRadius: "8px",
+                                          padding: "4px 8px",
+                                          fontSize: "0.73rem",
+                                          color: "#2e4738",
+                                          cursor: "pointer",
+                                        }}
+                                      >
+                                        <i className="bi bi-pencil" />
+                                      </button>
+                                      <button
+                                        type="button"
+                                        title="Remove this month"
+                                        onClick={() =>
+                                          handleDeletePendingInstallment(inst)
+                                        }
+                                        style={{
+                                          backgroundColor: "#f9fbf5",
+                                          border: "1px solid #f3d6d6",
+                                          borderRadius: "8px",
+                                          padding: "4px 8px",
+                                          fontSize: "0.73rem",
+                                          color: "#dc2626",
+                                          cursor: "pointer",
+                                        }}
+                                      >
+                                        <i className="bi bi-trash3" />
+                                      </button>
+                                    </div>
+                                  ) : inst.amount_paid === 0 &&
+                                    inst.installment_notes?.includes(
+                                      "[Cascaded from #"
+                                    ) ? (
+                                    <span
+                                      style={{
+                                        fontSize: "0.72rem",
+                                        color: "#15803d",
+                                        fontWeight: 600,
+                                      }}
+                                    >
+                                      Settled early
+                                    </span>
+                                  ) : (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        setUnpayingInstallment(inst);
+                                        setUnpayError(null);
+                                      }}
+                                      style={{
+                                        backgroundColor: "#f9fbf5",
+                                        border: "1px solid #e2ebe4",
+                                        borderRadius: "8px",
+                                        padding: "4px 10px",
+                                        fontSize: "0.73rem",
+                                        fontWeight: 600,
+                                        color: "#4b6355",
+                                        cursor: "pointer",
+                                      }}
+                                    >
+                                      Mark unpaid
+                                    </button>
+                                  )}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </>
                 )}
               </div>
             );
