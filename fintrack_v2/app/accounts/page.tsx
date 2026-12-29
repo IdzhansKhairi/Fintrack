@@ -1380,7 +1380,7 @@ export default function AccountsPage() {
       >
         <div>
           <h3
-            className="mb-1"
+            className="mb-1 pe-4"
             style={{ fontSize: "1.18rem", fontWeight: 600, color: "#1a2e23" }}
           >
             {accountModalMode === "add"
@@ -1530,11 +1530,12 @@ export default function AccountsPage() {
                           color: "#334155",
                         }}
                       >
-                        <div className="d-flex justify-content-between mb-1">
+                        <div className="d-flex justify-content-between align-items-center gap-2 mb-1">
                           <span style={{ color: "#6b7f72" }}>
                             Daily swipes owed (editable above):
                           </span>
                           <span
+                            className="text-nowrap flex-shrink-0"
                             style={{
                               fontWeight: 600,
                               color:
@@ -1547,11 +1548,12 @@ export default function AccountsPage() {
                           </span>
                         </div>
                         {activeHold > 0 && (
-                          <div className="d-flex justify-content-between mb-1">
+                          <div className="d-flex justify-content-between align-items-center gap-2 mb-1">
                             <span style={{ color: "#6b7f72" }}>
                               Active installments held (Financing):
                             </span>
                             <span
+                              className="text-nowrap flex-shrink-0"
                               style={{ fontWeight: 600, color: "#dc2626" }}
                             >
                               -RM {formatAmount(activeHold)}
@@ -1559,13 +1561,14 @@ export default function AccountsPage() {
                           </div>
                         )}
                         <div
-                          className="d-flex justify-content-between pt-1 mt-1"
+                          className="d-flex justify-content-between align-items-center gap-2 pt-1 mt-1"
                           style={{ borderTop: "1px dashed #d5e0d8" }}
                         >
                           <span style={{ fontWeight: 600, color: "#1a2e23" }}>
                             Total displayed card balance:
                           </span>
                           <span
+                            className="text-nowrap flex-shrink-0"
                             style={{
                               fontWeight: 700,
                               color:
@@ -1578,11 +1581,12 @@ export default function AccountsPage() {
                           </span>
                         </div>
                         {parsedLimit > 0 && (
-                          <div className="d-flex justify-content-between mt-1">
+                          <div className="d-flex justify-content-between align-items-center gap-2 mt-1">
                             <span style={{ color: "#6b7f72" }}>
                               Projected available credit limit:
                             </span>
                             <span
+                              className="text-nowrap flex-shrink-0"
                               style={{ fontWeight: 600, color: "#15803d" }}
                             >
                               RM {formatAmount(projectedAvailLimit)}
@@ -1669,21 +1673,26 @@ export default function AccountsPage() {
         onCancel={() => !payingCardLoading && setPayingCard(null)}
         footer={null}
         centered
-        width={480}
+        width={520}
         className="fintrack-modal"
         destroyOnHidden
       >
         {payingCard && (
           <div>
             <h3
-              className="mb-1"
-              style={{ fontSize: "1.18rem", fontWeight: 600, color: "#1a2e23" }}
+              className="mb-1 pe-4"
+              style={{
+                fontSize: "1.12rem",
+                fontWeight: 600,
+                color: "#1a2e23",
+                lineHeight: 1.35,
+              }}
             >
               Pay {payingCard.account_name}
             </h3>
             <p
               className="text-secondary mb-3"
-              style={{ fontSize: "0.8rem", lineHeight: 1.5 }}
+              style={{ fontSize: "0.78rem", lineHeight: 1.5 }}
             >
               Settle your credit card swipe balance using a bank, e-wallet or
               cash account. (Installment plans are paid from the Financing or
@@ -1701,22 +1710,22 @@ export default function AccountsPage() {
 
             {/* Card Summary Box */}
             <div
-              className="rounded-3 p-3 mb-3"
+              className="rounded-3 p-3 mb-3 d-flex flex-column gap-1"
               style={{
                 backgroundColor: "#f8faf8",
                 border: "1px solid #e6ece7",
                 fontSize: "0.8rem",
               }}
             >
-              <div className="d-flex justify-content-between align-items-center mb-1">
+              <div className="d-flex flex-wrap justify-content-between align-items-center gap-1">
                 <span className="text-secondary">Current swipe balance:</span>
-                <strong style={{ color: "#dc2626" }}>
+                <strong className="text-nowrap" style={{ color: "#dc2626" }}>
                   {formatSignedRM(Number(payingCard.account_balance))}
                 </strong>
               </div>
-              <div className="d-flex justify-content-between align-items-center">
+              <div className="d-flex flex-wrap justify-content-between align-items-center gap-1">
                 <span className="text-secondary">Available credit limit:</span>
-                <strong style={{ color: "#1a2e23" }}>
+                <strong className="text-nowrap" style={{ color: "#1a2e23" }}>
                   RM {formatAmount(getCreditCardAvailableLimit(payingCard))}
                   {payingCard.credit_limit
                     ? ` / RM ${formatAmount(Number(payingCard.credit_limit))}`
@@ -1727,9 +1736,12 @@ export default function AccountsPage() {
 
             <form onSubmit={handleConfirmPayCard}>
               {/* Amount & Date Row */}
-              <div className="row g-2 mb-3">
+              <div className="row g-3 align-items-end mb-3">
                 <div className="col-12 col-sm-6">
-                  <div className="d-flex justify-content-between align-items-center mb-1">
+                  <div
+                    className="d-flex justify-content-between align-items-center mb-1"
+                    style={{ minHeight: "22px" }}
+                  >
                     <label className="fintrack-modal-label mb-0">
                       Amount to pay (RM)
                     </label>
@@ -1749,6 +1761,7 @@ export default function AccountsPage() {
                         color: "#4a7d5e",
                         fontWeight: 600,
                         border: "none",
+                        lineHeight: 1.5,
                       }}
                     >
                       Full
@@ -1770,9 +1783,14 @@ export default function AccountsPage() {
                 </div>
 
                 <div className="col-12 col-sm-6">
-                  <label className="fintrack-modal-label">
-                    Payment date (DD-MM-YYYY)
-                  </label>
+                  <div
+                    className="d-flex align-items-center mb-1"
+                    style={{ minHeight: "22px" }}
+                  >
+                    <label className="fintrack-modal-label mb-0">
+                      Payment date (DD-MM-YYYY)
+                    </label>
+                  </div>
                   <DateInputDDMMYYYY
                     value={payCardDate}
                     onChange={setPayCardDate}
@@ -1866,30 +1884,51 @@ export default function AccountsPage() {
 
                     return (
                       <div
-                        className="pt-2 mt-2"
+                        className="d-flex flex-column gap-2 pt-2 mt-2"
                         style={{
                           borderTop: "1px solid #e2ebe4",
-                          fontSize: "0.75rem",
+                          fontSize: "0.76rem",
                           color: "#2e4738",
                         }}
                       >
-                        <div className="d-flex justify-content-between align-items-center mb-1">
-                          <span>{selectedPayCardSourceAcc.account_name}:</span>
-                          <strong>
+                        <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-1">
+                          <span
+                            className="text-secondary text-truncate"
+                            style={{ maxWidth: "100%", minWidth: 0 }}
+                            title={selectedPayCardSourceAcc.account_name}
+                          >
+                            {selectedPayCardSourceAcc.account_name}
+                          </span>
+                          <strong
+                            className="text-nowrap flex-shrink-0"
+                            style={{
+                              color: srcAvailAfter < 0 ? "#dc2626" : "#1a2e23",
+                            }}
+                          >
                             RM {formatAmount(srcAvailBefore)} →{" "}
                             {formatSignedRM(srcAvailAfter)}
                           </strong>
                         </div>
-                        <div className="d-flex justify-content-between align-items-center mb-1">
-                          <span>{payingCard.account_name} balance:</span>
-                          <strong>
+                        <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-1">
+                          <span className="text-secondary">
+                            Card swipe balance
+                          </span>
+                          <strong
+                            className="text-nowrap flex-shrink-0"
+                            style={{ color: "#1a2e23" }}
+                          >
                             {formatSignedRM(cardBalBefore)} →{" "}
                             {formatSignedRM(cardBalAfter)}
                           </strong>
                         </div>
-                        <div className="d-flex justify-content-between align-items-center">
-                          <span>Available credit limit:</span>
-                          <strong style={{ color: "#15803d" }}>
+                        <div className="d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-1">
+                          <span className="text-secondary">
+                            Available credit limit
+                          </span>
+                          <strong
+                            className="text-nowrap flex-shrink-0"
+                            style={{ color: "#15803d" }}
+                          >
                             RM {formatAmount(cardLimitBefore)} → RM{" "}
                             {formatAmount(cardLimitAfter)}
                           </strong>
@@ -1911,7 +1950,7 @@ export default function AccountsPage() {
                 />
               </div>
 
-              <div className="d-flex justify-content-end gap-2 mt-4">
+              <div className="d-flex justify-content-end flex-wrap gap-2 mt-4">
                 <Button
                   className="fintrack-modal-cancel-btn"
                   onClick={() => setPayingCard(null)}
@@ -1946,7 +1985,7 @@ export default function AccountsPage() {
       >
         <div>
           <h3
-            className="mb-1"
+            className="mb-1 pe-4"
             style={{ fontSize: "1.18rem", fontWeight: 600, color: "#1a2e23" }}
           >
             {subModalMode === "add"
